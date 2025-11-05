@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Elección Estudiantil</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --primary-light: #1e293b;
+            --accent-gold: #fbbf24;
+            --accent-pink: #ec4899;
+            --accent-turquoise: #06b6d4;
+            --text-light: #f8fafc;
+            --text-gray: #94a3b8;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Estilos del carrusel */
+        .carousel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        .carousel-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .carousel-slide.active {
+            opacity: 1;
+        }
+
+        /* Contenido principal */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo p {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Botón circular */
+        .cta-button {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-pink));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+            text-decoration: none;
+            box-shadow: var(--shadow), 0 0 30px rgba(251, 191, 36, 0.4);
+            transition: var(--transition);
+            cursor: pointer;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+            z-index: -1;
+            transition: var(--transition);
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow), 0 0 40px rgba(251, 191, 36, 0.6);
+        }
+
+        .cta-button:hover::before {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        /* Modal de login */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(15px);
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-header h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .modal-header p {
+            color: var(--text-gray);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            color: var(--text-light);
+            font-family: 'Poppins', sans-serif;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-pink));
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--accent-gold);
+        }
+
+        /* Selector de tema */
+        .theme-selector {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 10;
+        }
+
+        .theme-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            color: var(--text-light);
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Página de candidatas */
+        .candidates-section {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-pink));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .section-header p {
+            color: var(--text-gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .candidate-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .candidate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .candidate-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .candidate-info {
+            padding: 1.5rem;
+        }
+
+        .candidate-name {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .candidate-description {
+            color: var(--text-gray);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .candidate-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .score-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .score-breakdown {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .score-category {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .category-name {
+            color: var(--text-gray);
+        }
+
+        .category-value {
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .logo h1 {
+                font-size: 2.5rem;
+            }
+
+            .cta-button {
+                width: 150px;
+                height: 150px;
+                font-size: 1rem;
+            }
+
+            .theme-selector {
+                top: 1rem;
+                right: 1rem;
+            }
+
+            .candidates-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Carrusel de fondo -->
+    <div class="carousel">
+        <div class="carousel-slide active" style="background-image: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')"></div>
+        <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')"></div>
+        <div class="carousel-slide" style="background-image: url('https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80')"></div>
+    </div>
+
+    <!-- Selector de tema -->
+    <div class="theme-selector">
+        <button class="theme-btn" id="themeToggle">
+            <span>Cambiar Tema</span>
+        </button>
+    </div>
+
+    <!-- Contenido principal -->
+    <div class="main-content">
+        <div class="logo">
+            <h1>Elección Estudiantil</h1>
+            <p>Sistema de votación transparente para elegir a nuestros representantes estudiantiles</p>
+        </div>
+        <div class="cta-button" id="openModal">
+            <span>Iniciar Sesión</span>
+        </div>
+    </div>
+
+    <!-- Modal de login -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <div class="modal-header">
+                <h2>Acceso al Sistema</h2>
+                <p>Ingresa tus credenciales para continuar</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Usuario</label>
+                    <input type="text" id="username" class="form-control" placeholder="Ingresa tu usuario" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" class="form-control" placeholder="Ingresa tu contraseña" required>
+                </div>
+                <div class="form-group">
+                    <label for="userType">Tipo de usuario</label>
+                    <select id="userType" class="form-control" required>
+                        <option value="">Selecciona un tipo</option>
+                        <option value="admin">Administrador</option>
+                        <option value="jury">Jurado</option>
+                        <option value="visitor">Visitante</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Iniciar Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sección de candidatas (inicialmente oculta) -->
+    <section class="candidates-section" id="candidatesSection" style="display: none;">
+        <div class="section-header">
+            <h2>Candidatas</h2>
+            <p>Conoce a nuestras candidatas y sus puntuaciones actuales</p>
+        </div>
+        <div class="candidates-grid" id="candidatesGrid">
+            <!-- Las tarjetas de candidatas se generarán dinámicamente con JavaScript -->
+        </div>
+    </section>
+
+    <script>
+        // Variables globales
+        let currentTheme = 'embajadora';
+        let candidates = [];
+
+        // Inicialización cuando el DOM esté cargado
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCarousel();
+            setupEventListeners();
+            initializeCandidates();
+            renderCandidates();
+        });
+
+        // Inicializar el carrusel de imágenes
+        function initializeCarousel() {
+            const slides = document.querySelectorAll('.carousel-slide');
+            let currentSlide = 0;
+            
+            setInterval(() => {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            }, 5000);
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Modal de login
+            document.getElementById('openModal').addEventListener('click', openModal);
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Selector de tema
+            document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+            
+            // Cerrar modal al hacer clic fuera del contenido
+            document.getElementById('loginModal').addEventListener('click', function(e) {
+                if (e.target === this) closeModal();
+            });
+        }
+
+        // Abrir modal de login
+        function openModal() {
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        // Cerrar modal de login
+        function closeModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        // Manejar el envío del formulario de login
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const userType = document.getElementById('userType').value;
+            
+            // Validación básica
+            if (!username || !password || !userType) {
+                alert('Por favor, completa todos los campos');
+                return;
+            }
+            
+            // Simular proceso de login
+            const loginBtn = e.target.querySelector('.btn');
+            loginBtn.textContent = 'Iniciando sesión...';
+            loginBtn.disabled = true;
+            
+            setTimeout(() => {
+                // Simular autenticación exitosa
+                closeModal();
+                loginBtn.textContent = 'Iniciar Sesión';
+                loginBtn.disabled = false;
+                
+                // Mostrar sección de candidatas
+                document.getElementById('candidatesSection').style.display = 'block';
+                
+                // Scroll suave a la sección de candidatas
+                document.getElementById('candidatesSection').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            }, 1500);
+        }
+
+        // Cambiar tema visual
+        function toggleTheme() {
+            const themes = ['embajadora', 'chico10', 'paisana'];
+            const themeNames = {
+                'embajadora': 'Embajadora Estudiantil',
+                'chico10': 'Chico 10',
+                'paisana': 'Mis Paisana'
+            };
+            
+            // Cambiar al siguiente tema
+            const currentIndex = themes.indexOf(currentTheme);
+            currentTheme = themes[(currentIndex + 1) % themes.length];
+            
+            // Actualizar el texto del botón
+            document.getElementById('themeToggle').querySelector('span').textContent = 
+                `Tema: ${themeNames[currentTheme]}`;
+            
+            // Aplicar cambios visuales según el tema
+            applyTheme(currentTheme);
+        }
+
+        // Aplicar estilos según el tema seleccionado
+        function applyTheme(theme) {
+            const root = document.documentElement;
+            
+            switch(theme) {
+                case 'embajadora':
+                    root.style.setProperty('--accent-gold', '#fbbf24');
+                    root.style.setProperty('--accent-pink', '#ec4899');
+                    break;
+                case 'chico10':
+                    root.style.setProperty('--accent-gold', '#3b82f6');
+                    root.style.setProperty('--accent-pink', '#10b981');
+                    break;
+                case 'paisana':
+                    root.style.setProperty('--accent-gold', '#8b5cf6');
+                    root.style.setProperty('--accent-pink', '#f59e0b');
+                    break;
+            }
+            
+            // Actualizar el título principal según el tema
+            const titles = {
+                'embajadora': 'Elección Estudiantil',
+                'chico10': 'Chico 10',
+                'paisana': 'Mis Paisana'
+            };
+            
+            document.querySelector('.logo h1').textContent = titles[theme];
+        }
+
+        // Inicializar datos de candidatas
+        function initializeCandidates() {
+            candidates = [
+                {
+                    id: 1,
+                    name: 'Ana García',
+                    description: 'Estudiante de Ingeniería con pasión por el liderazgo estudiantil y la organización de eventos.',
+                    image: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80',
+                    scores: {
+                        carisma: 9,
+                        talento: 8,
+                        presencia: 9,
+                        comunicacion: 8
+                    }
+                },
+                {
+                    id: 2,
+                    name: 'María López',
+                    description: 'Activista social y representante de la comunidad estudiantil en proyectos de sostenibilidad.',
+                    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80',
+                    scores: {
+                        carisma: 8,
+                        talento: 9,
+                        presencia: 8,
+                        comunicacion: 9
+                    }
+                },
+                {
+                    id: 3,
+                    name: 'Laura Martínez',
+                    description: 'Deportista destacada y coordinadora de actividades recreativas para los estudiantes.',
+                    image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80',
+                    scores: {
+                        carisma: 7,
+                        talento: 8,
+                        presencia: 9,
+                        comunicacion: 7
+                    }
+                },
+                {
+                    id: 4,
+                    name: 'Sofía Rodríguez',
+                    description: 'Artista multitalentosa que promueve la expresión cultural dentro del campus universitario.',
+                    image: 'https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80',
+                    scores: {
+                        carisma: 9,
+                        talento: 9,
+                        presencia: 8,
+                        comunicacion: 8
+                    }
+                },
+                {
+                    id: 5,
+                    name: 'Elena Fernández',
+                    description: 'Líder académica comprometida con la mejora continua de los programas educativos.',
+                    image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80',
+                    scores: {
+                        carisma: 8,
+                        talento: 7,
+                        presencia: 8,
+                        comunicacion: 9
+                    }
+                },
+                {
+                    id: 6,
+                    name: 'Carmen Vargas',
+                    description: 'Voluntaria activa en proyectos comunitarios y defensora de los derechos estudiantiles.',
+                    image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80',
+                    scores: {
+                        carisma: 9,
+                        talento: 8,
+                        presencia: 7,
+                        comunicacion: 9
+                    }
+                }
+            ];
+            
+            // Calcular puntuación total para cada candidata
+            candidates.forEach(candidate => {
+                const scores = Object.values(candidate.scores);
+                candidate.totalScore = scores.reduce((sum, score) => sum + score, 0);
+            });
+            
+            // Ordenar candidatas por puntuación (de mayor a menor)
+            candidates.sort((a, b) => b.totalScore - a.totalScore);
+        }
+
+        // Renderizar las candidatas en la interfaz
+        function renderCandidates() {
+            const grid = document.getElementById('candidatesGrid');
+            grid.innerHTML = '';
+            
+            candidates.forEach(candidate => {
+                const card = document.createElement('div');
+                card.className = 'candidate-card';
+                
+                // Calcular porcentaje para la barra de progreso visual
+                const maxPossibleScore = Object.keys(candidate.scores).length * 10;
+                const percentage = (candidate.totalScore / maxPossibleScore) * 100;
+                
+                card.innerHTML = `
+                    <img src="${candidate.image}" alt="${candidate.name}" class="candidate-image">
+                    <div class="candidate-info">
+                        <h3 class="candidate-name">${candidate.name}</h3>
+                        <p class="candidate-description">${candidate.description}</p>
+                        
+                        <div class="candidate-score">
+                            <div>
+                                <div class="score-value">${candidate.totalScore}</div>
+                                <div class="score-label">Puntuación total</div>
+                            </div>
+                        </div>
+                        
+                        <div class="score-breakdown">
+                            ${Object.entries(candidate.scores).map(([category, score]) => `
+                                <div class="score-category">
+                                    <span class="category-name">${category.charAt(0).toUpperCase() + category.slice(1)}</span>
+                                    <span class="category-value">${score}/10</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
